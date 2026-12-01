@@ -1,6 +1,5 @@
 import { randomInt } from 'node:crypto';
 import type { ChildProfile, MeResponse, PairingCode, SavedDestination } from '@journeybuddy/shared';
-import { demoDestinations } from '../data/demoDestinations.js';
 import { HttpError } from '../errors.js';
 import type { AuthUser } from '../middleware/auth.js';
 import type { ChildRecord, FirestoreChildRepository } from '../repositories/FirestoreChildRepository.js';
@@ -18,7 +17,7 @@ export class ChildService {
   }
 
   async createChild(parent: AuthUser, name: string): Promise<ChildProfile> {
-    const child = await this.repo.createChild(parent.uid, name, demoDestinations);
+    const child = await this.repo.createChild(parent.uid, name);
     return { id: child.id, name: child.name, pairedDevices: 0 };
   }
 

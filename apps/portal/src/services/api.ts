@@ -1,4 +1,4 @@
-import type { ChildProfile, PairingCode, SavedDestination } from '@journeybuddy/shared';
+import type { ChildProfile, EmergencyContact, PairingCode, SavedDestination } from '@journeybuddy/shared';
 import { auth } from './firebase';
 
 const baseUrl = import.meta.env.VITE_API_URL ?? `http://${location.hostname}:4000`;
@@ -29,10 +29,40 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
+export interface PlaceInput {
+  label: string;
+  icon: PlaceIcon;
+  postcode: string;
+}
+
+export type PlaceIcon = 'home' | 'school' | 'pool' | 'pin';
+
+export interface ContactInput {
+  name: string;
+  relationship: string;
+  phone: string;
+  isPrimary?: boolean;
+}
+
+const json = (body: unknown) => ({ body: JSON.stringify(body) });
+
 export const api = {
   listChildren: () => request<ChildProfile[]>('/children'),
   createChild: (name: string) => request<ChildProfile>('/children', { method: 'POST', body: JSON.stringify({ name }) }),
   destinations: (childId: string) => request<SavedDestination[]>(`/children/${childId}/destinations`),
+  addPlace: (childId: string, place: PlaceInput) =>
+    request<SavedDestination>(`/children/${childId}/destinations`, { method: 'POST', ...json(place) }),
+  updatePlace: (childId: string, placeId: string, place: PlaceInput) =>
+    request<SavedDestination>(`/children/${childId}/destinations/${placeId}`, { method: 'PUT', ...json(place) }),
+  removePlace: (childId: string, placeId: string) =>
+    request<void>(`/children/${childId}/destinations/${placeId}`, { method: 'DELETE' }),
+  contacts: (childId: string) => request<EmergencyContact[]>(`/children/${childId}/contacts`),
+  addContact: (childId: string, contact: ContactInput) =>
+    request<EmergencyContact>(`/children/${childId}/contacts`, { method: 'POST', ...json(contact) }),
+  updateContact: (childId: string, contactId: string, contact: ContactInput) =>
+    request<EmergencyContact>(`/children/${childId}/contacts/${contactId}`, { method: 'PUT', ...json(contact) }),
+  removeContact: (childId: string, contactId: string) =>
+    request<void>(`/children/${childId}/contacts/${contactId}`, { method: 'DELETE' }),
   createPairingCode: (childId: string) => request<PairingCode>(`/children/${childId}/pairing-code`, { method: 'POST' }),
   unpair: (childId: string) => request<void>(`/children/${childId}/devices`, { method: 'DELETE' }),
 };
