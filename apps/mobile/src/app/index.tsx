@@ -7,12 +7,12 @@ import { palette, type } from '@/theme';
 
 /** 01 Splash, then on to Home (signed in) or Welcome. */
 export default function Splash() {
-  const { profile } = useProfile();
+  const { profile, local } = useProfile();
 
   useEffect(() => {
-    const id = setTimeout(() => router.replace(profile ? '/home' : '/welcome'), 1200);
+    const id = setTimeout(() => router.replace(!profile ? '/welcome' : local.onboarded ? '/home' : '/onboarding/avatar'), 1200);
     return () => clearTimeout(id);
-  }, [profile]);
+  }, [profile, local.onboarded]);
 
   return (
     <HeroScreen

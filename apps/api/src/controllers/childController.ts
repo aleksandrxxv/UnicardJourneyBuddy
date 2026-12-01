@@ -11,6 +11,11 @@ export function createChildController(children: ChildService) {
       res.json(await children.me(currentUser(req)));
     },
 
+    async leave(req: Request, res: Response) {
+      await children.leave(currentUser(req));
+      res.status(204).end();
+    },
+
     async list(req: Request, res: Response) {
       res.json(await children.listChildren(currentUser(req)));
     },

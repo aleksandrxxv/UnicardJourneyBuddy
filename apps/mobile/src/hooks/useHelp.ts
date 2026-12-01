@@ -7,7 +7,7 @@ export function useHelp() {
   return () => {
     const helper = profile?.helpers[0];
     if (!helper) {
-      Alert.alert('No helper yet', 'Add a helper from the menu so you can call them.');
+      Alert.alert('No helper yet', 'Ask your parent to add someone you can call on their Journey Buddy page.');
       return;
     }
     Alert.alert(`Call ${helper.name} for help?`, 'Stay where you are. You are doing fine.', [

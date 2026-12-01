@@ -46,7 +46,7 @@ function PlanTripForm({ place }: { place: Place }) {
       gap={20}
       header={
         <Header title={place.label} showMenu>
-          <Text style={[type.small, styles.subtitle]}>{place.area ?? place.postcode}</Text>
+          <Text style={[type.small, styles.subtitle]}>{place.area}</Text>
         </Header>
       }
       footer={

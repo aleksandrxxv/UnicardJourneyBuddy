@@ -3,34 +3,41 @@ import type { SwatchName } from '@/theme';
 
 export type PlaceIcon = 'home' | 'school' | 'pool' | 'pin';
 
+/** A place the parent approved in the portal (US-02, US-17). */
 export interface Place {
   id: string;
   label: string;
   icon: PlaceIcon;
-  postcode: string;
-  city?: string;
-  /** Street-level line shown under the title on "Plan trip", e.g. "Wheeler St, Lozells". */
+  /** "Lozells, Birmingham B19 2EP", shown under the title on "Plan trip". */
   area?: string;
   location: Coordinates;
-  photoUri?: string;
 }
 
+/** An emergency contact from the portal; the first one is the parent's "called first" (US-18). */
 export interface Helper {
   id: string;
   name: string;
   phone: string;
-  photoUri?: string;
 }
 
-export interface ChildProfile {
+/** What the parent set up in the portal, read after pairing. */
+export interface ConnectedChild {
+  childId: string;
   name: string;
-  phone: string;
+  places: Place[];
+  helpers: Helper[];
+}
+
+/** What the child chooses on this phone only. */
+export interface LocalSettings {
   avatarUri?: string;
   colour: SwatchName;
-  helpers: Helper[];
-  places: Place[];
+  /** Finished the picture/colour steps after pairing. */
+  onboarded: boolean;
   /** Place ids of recent trips, newest first ("Go again"). */
   recentTrips: string[];
   /** Last bus summary per place, e.g. "Bus 45, then bus 33". */
-  tripSummaries?: Record<string, string>;
+  tripSummaries: Record<string, string>;
 }
+
+export type ChildProfile = ConnectedChild & LocalSettings;

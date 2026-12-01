@@ -5,27 +5,27 @@ import { ONBOARDING_STEPS } from '@/constants/onboarding';
 import { useProfile } from '@/profile/ProfileContext';
 import { palette, swatches, type, type SwatchName } from '@/theme';
 
-/** 07 Choose your colour — step 4. Tapping a swatch re-themes the whole app at once. */
+/** 07 Choose your colour — step 3. Tapping a swatch re-themes the whole app at once. */
 export default function ChooseColour() {
-  const { draft, updateDraft } = useProfile();
+  const { local, updateLocal } = useProfile();
   const names = Object.keys(swatches) as SwatchName[];
 
   return (
     <Screen
-      header={<Header title="Choose your colour" step={{ step: 4, of: ONBOARDING_STEPS }} />}
-      footer={<Button label="Next" onPress={() => router.push('/onboarding/helper')} />}
+      header={<Header title="Choose your colour" step={{ step: 3, of: ONBOARDING_STEPS }} />}
+      footer={<Button label="Next" onPress={() => router.push('/onboarding/ready')} />}
     >
       <Text style={[type.body, { color: palette.ink }]}>Tap a colour to try it. The whole app changes straight away.</Text>
       <View style={styles.grid}>
         {names.map((name) => {
-          const selected = draft.colour === name;
+          const selected = local.colour === name;
           return (
             <Pressable
               key={name}
               accessibilityRole="radio"
               accessibilityState={{ checked: selected }}
               accessibilityLabel={swatches[name].label}
-              onPress={() => updateDraft({ colour: name })}
+              onPress={() => updateLocal({ colour: name })}
               style={styles.swatch}
             >
               <View style={[styles.circle, { backgroundColor: swatches[name].color }]}>{selected && <Icon name="checkSwatch" size={36} />}</View>

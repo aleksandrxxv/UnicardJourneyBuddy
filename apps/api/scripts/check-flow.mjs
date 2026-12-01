@@ -62,8 +62,12 @@ await call(parent, 'DELETE', `/children/${child.id}/contacts/${dad.id}`);
 check('removing the primary promotes another', (await call(parent, 'GET', `/children/${child.id}/contacts`))[1][0].isPrimary === true);
 check('parent removes a place', (await call(parent, 'DELETE', `/children/${child.id}/destinations/${school.id}`))[0] === 204);
 
+check('parent cannot use phone sign-out', (await call(parent, 'DELETE', '/me/device'))[0] === 403);
 check('parent list shows 1 device', (await call(parent, 'GET', '/children'))[1][0].pairedDevices === 1);
 check('unpair', (await call(parent, 'DELETE', `/children/${child.id}/devices`))[0] === 204);
 check('phone unpaired again', (await call(phone, 'GET', '/me'))[1].role === 'unpaired');
+const [, pc2] = await call(parent, 'POST', `/children/${child.id}/pairing-code`);
+await call(phone, 'POST', '/pairing/claim', { code: pc2.code });
+check('phone signs itself out', (await call(phone, 'DELETE', '/me/device'))[0] === 204 && (await call(phone, 'GET', '/me'))[1].role === 'unpaired');
 console.log(`\n${passed} of ${passed + failed} checks passed`);
 process.exitCode = failed ? 1 : 0;

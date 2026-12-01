@@ -121,6 +121,10 @@ export class FirestoreChildRepository {
     return snap.data().count;
   }
 
+  async removeDevice(deviceUid: string): Promise<void> {
+    await this.db.collection('devices').doc(deviceUid).delete();
+  }
+
   async removeDevices(childId: string): Promise<void> {
     const snap = await this.db.collection('devices').where('childId', '==', childId).get();
     const batch = this.db.batch();

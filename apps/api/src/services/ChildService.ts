@@ -62,6 +62,12 @@ export class ChildService {
     return this.me(device);
   }
 
+  /** The child's phone disconnects itself ("Sign out" in the app). */
+  async leave(device: AuthUser): Promise<void> {
+    if (!device.isAnonymous) throw new HttpError(403, 'Only a child’s phone can disconnect itself');
+    await this.repo.removeDevice(device.uid);
+  }
+
   async unpair(parent: AuthUser, childId: string): Promise<void> {
     await this.assertAccess(parent, childId);
     await this.repo.removeDevices(childId);

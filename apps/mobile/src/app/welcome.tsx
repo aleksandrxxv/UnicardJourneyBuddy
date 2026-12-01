@@ -11,7 +11,7 @@ export default function Welcome() {
       footer={
         <>
           <Button label="Create profile" onPress={() => router.push('/location')} />
-          <Button label="I already have a profile" variant="secondary" onPress={() => router.push('/sign-in')} />
+          <Button label="I already have a profile" variant="secondary" onPress={() => router.push({ pathname: '/onboarding/code', params: { mode: 'signin' } })} />
         </>
       }
     />
