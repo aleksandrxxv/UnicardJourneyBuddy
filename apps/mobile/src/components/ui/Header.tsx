@@ -11,17 +11,19 @@ interface Props {
   showMenu?: boolean;
   /** Onboarding progress, e.g. { step: 2, of: 7 }. */
   step?: { step: number; of: number };
+  /** Replaces the default back behaviour, e.g. to confirm before leaving a trip. */
+  onBack?: () => void;
   children?: React.ReactNode;
 }
 
 /** Brand-coloured block with the Figma "Top bar", optional step progress and extra content. */
-export function Header({ title = '', showBack = true, showMenu = false, step, children }: Props) {
+export function Header({ title = '', showBack = true, showMenu = false, step, onBack, children }: Props) {
   const insets = useSafeAreaInsets();
   const colors = useColors();
   return (
     <View style={[styles.container, { backgroundColor: colors.brand, paddingTop: insets.top }]}>
       <View style={styles.topBar}>
-        <IconSlot visible={showBack} icon="back" label="Back" onPress={() => router.back()} />
+        <IconSlot visible={showBack} icon="back" label="Back" onPress={onBack ?? (() => router.back())} />
         <Text style={[type.heading, styles.title]} accessibilityRole="header" numberOfLines={1}>
           {title}
         </Text>

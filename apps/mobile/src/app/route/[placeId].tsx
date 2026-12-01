@@ -1,11 +1,12 @@
 import type { JourneyLeg } from '@journeybuddy/shared';
-import { useLocalSearchParams } from 'expo-router';
-import { Alert, Text } from 'react-native';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Text } from 'react-native';
 import { JourneyRow } from '@/components/JourneyRow';
 import { SourceNote } from '@/components/SourceNote';
 import { Button, Header, HelpButton, Screen } from '@/components/ui';
 import { useHelp } from '@/hooks/useHelp';
 import { useJourney } from '@/hooks/useJourney';
+import { useActiveTrip } from '@/journey/ActiveTripContext';
 import { useProfile } from '@/profile/ProfileContext';
 import type { Place } from '@/profile/types';
 import { busSummary, routeSummary } from '@/services/journeySummary';
@@ -30,12 +31,14 @@ export default function Route() {
 
 function RouteList({ place, time, mode }: { place: Place; time: Date; mode: 'leaveAt' | 'arriveBy' }) {
   const { recordTrip } = useProfile();
+  const { startTrip } = useActiveTrip();
   const help = useHelp();
   const { journey, source, loading, startsFromHome } = useJourney(place, time, mode);
 
   const start = async () => {
     await recordTrip(place.id, busSummary(journey));
-    Alert.alert('Coming soon', 'Step-by-step directions are the next part we are building.');
+    startTrip({ journey, place });
+    router.push('/journey');
   };
 
   return (

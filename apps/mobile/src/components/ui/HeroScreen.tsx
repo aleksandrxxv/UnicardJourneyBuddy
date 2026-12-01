@@ -5,13 +5,13 @@ import { palette, type } from '@/theme';
 import { useColors } from '@/theme/ThemeContext';
 
 interface Props {
-  art: ReactNode;
+  art?: ReactNode;
   title: string;
   body?: string;
   footer?: ReactNode;
 }
 
-/** Full brand-colour page with centred art, title and text (Welcome, Allow location, Ready, Arrived). */
+/** Full brand-colour page with centred art, title and text (Welcome, Allow location, Ready, Arrived, Press the bell). */
 export function HeroScreen({ art, title, body, footer }: Props) {
   const insets = useSafeAreaInsets();
   const colors = useColors();
@@ -29,9 +29,9 @@ export function HeroScreen({ art, title, body, footer }: Props) {
   );
 }
 
-/** 120 pt white circle holding an icon, as on Allow location / Ready. */
-export function IconBadge({ children }: { children: ReactNode }) {
-  return <View style={styles.badge}>{children}</View>;
+/** White circle holding an icon: 120 pt on Allow location / Ready, 140 pt on Press the bell. */
+export function IconBadge({ children, size = 120 }: { children: ReactNode; size?: number }) {
+  return <View style={[styles.badge, { width: size, height: size, borderRadius: size / 2 }]}>{children}</View>;
 }
 
 const styles = StyleSheet.create({
