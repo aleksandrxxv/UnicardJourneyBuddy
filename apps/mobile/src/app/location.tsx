@@ -7,7 +7,7 @@ export default function AllowLocation() {
   const allow = async () => {
     // Continue either way: the app falls back to a demo start point without permission.
     await Location.requestForegroundPermissionsAsync().catch(() => undefined);
-    router.push('/onboarding/details');
+    router.push({ pathname: '/onboarding/code', params: { mode: 'setup' } });
   };
   return (
     <HeroScreen

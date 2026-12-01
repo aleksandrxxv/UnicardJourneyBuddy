@@ -1,4 +1,5 @@
 import type {
+  EmergencyContact,
   Journey,
   JourneySearchRequest,
   JourneySearchResponse,
@@ -52,7 +53,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     const body = (await res.json().catch(() => null)) as { error?: string } | null;
     throw new ApiError(res.status, body?.error ?? `Request failed (${res.status})`);
   }
-  return res.json() as Promise<T>;
+  return (res.status === 204 ? undefined : await res.json()) as T;
 }
 
 /** Route search needs no sign-in (the API stores nothing about it). */
@@ -73,6 +74,11 @@ export const api = {
   searchJourney: (body: JourneySearchRequest) => publicRequest<JourneySearchResponse>('/journeys/search', body),
 
   me: () => request<MeResponse>('/me'),
+
+  /** "Sign out": this phone disconnects itself from the parent. */
+  leave: () => request<void>('/me/device', { method: 'DELETE' }),
+
+  contacts: (childId: string) => request<EmergencyContact[]>(`/children/${encodeURIComponent(childId)}/contacts`),
 
   claimPairingCode: (code: string) =>
     request<MeResponse>('/pairing/claim', { method: 'POST', body: JSON.stringify({ code }) }),

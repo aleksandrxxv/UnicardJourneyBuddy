@@ -4,9 +4,9 @@ import { useProfile } from '@/profile/ProfileContext';
 
 /** 11 Ready */
 export default function Ready() {
-  const { completeOnboarding } = useProfile();
+  const { updateLocal } = useProfile();
   const start = async () => {
-    await completeOnboarding();
+    await updateLocal({ onboarded: true });
     router.dismissAll();
     router.replace('/home');
   };
@@ -18,7 +18,7 @@ export default function Ready() {
         </IconBadge>
       }
       title="You are ready to go!"
-      body="You can change your helpers and places any time from the menu."
+      body="Your places and helpers come from your parent. Ask them if something is missing."
       footer={<Button label="Start" onPress={start} />}
     />
   );

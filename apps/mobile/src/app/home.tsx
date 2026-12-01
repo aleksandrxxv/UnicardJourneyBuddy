@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { Redirect, router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { cardStyle } from '@/components/JourneyRow';
 import { PlaceGrid } from '@/components/PlaceGrid';
@@ -12,9 +13,18 @@ import { useColors } from '@/theme/ThemeContext';
 
 /** 20 Home */
 export default function Home() {
-  const { profile } = useProfile();
+  const { profile, refresh } = useProfile();
   const help = useHelp();
-  if (!profile) return null;
+
+  // Pick up places and helpers the parent changed in the portal.
+  useFocusEffect(
+    useCallback(() => {
+      refresh().catch(() => undefined);
+    }, [refresh]),
+  );
+
+  // The parent disconnected this phone.
+  if (!profile) return <Redirect href="/welcome" />;
 
   const openPlace = (place: Place) => router.push({ pathname: '/trip/[placeId]', params: { placeId: place.id } });
   const recent = profile.recentTrips.map((id) => profile.places.find((p) => p.id === id)).filter((p): p is Place => !!p);
@@ -36,16 +46,19 @@ export default function Home() {
       <Text style={[type.heading, styles.ink]} accessibilityRole="header">
         Your places
       </Text>
-      <PlaceGrid>
-        {profile.places.map((p) => (
-          <PlaceTile key={p.id} label={p.label} icon={placeIconName[p.icon]} onPress={() => openPlace(p)} />
-        ))}
-        <PlaceTile label="Add" icon="plus" onPress={() => router.push('/place/new')} />
-        {/* Keep the last row left-aligned. */}
-        {Array.from({ length: (3 - ((profile.places.length + 1) % 3)) % 3 }, (_, i) => (
-          <View key={i} style={{ width: 106 }} />
-        ))}
-      </PlaceGrid>
+      {profile.places.length === 0 ? (
+        <Text style={[type.body, { color: palette.inkMuted }]}>Ask your parent to add your places on their Journey Buddy page.</Text>
+      ) : (
+        <PlaceGrid>
+          {profile.places.map((p) => (
+            <PlaceTile key={p.id} label={p.label} icon={placeIconName[p.icon]} onPress={() => openPlace(p)} />
+          ))}
+          {/* Keep the last row left-aligned. */}
+          {Array.from({ length: (3 - (profile.places.length % 3)) % 3 }, (_, i) => (
+            <View key={i} style={{ width: 106 }} />
+          ))}
+        </PlaceGrid>
+      )}
 
       {recent.length > 0 && (
         <>
@@ -61,7 +74,7 @@ export default function Home() {
   );
 }
 
-function QuickTrip({ place, summary = place.area ?? place.postcode, onPress }: { place: Place; summary?: string; onPress: () => void }) {
+function QuickTrip({ place, summary = place.area ?? '', onPress }: { place: Place; summary?: string; onPress: () => void }) {
   const colors = useColors();
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${place.label}, ${summary}`} onPress={onPress} style={[cardStyle, styles.quickTrip]}>
