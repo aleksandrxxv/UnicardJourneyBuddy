@@ -1,4 +1,4 @@
-import type { SavedDestination } from '@journeybuddy/shared';
+import type { EmergencyContact, SavedDestination } from '@journeybuddy/shared';
 import { FieldValue, type Firestore, Timestamp } from 'firebase-admin/firestore';
 
 export interface ChildRecord {
@@ -17,18 +17,16 @@ export interface PairingRecord {
  * Firestore data layout:
  *   children/{childId}                 { parentUid, name, createdAt }
  *   children/{childId}/destinations/{id}
+ *   children/{childId}/contacts/{id}
  *   pairingCodes/{code}                { childId, parentUid, expiresAt }
  *   devices/{anonymousUid}             { childId, pairedAt }
  */
 export class FirestoreChildRepository {
   constructor(private readonly db: Firestore) {}
 
-  async createChild(parentUid: string, name: string, destinations: SavedDestination[]): Promise<ChildRecord> {
+  async createChild(parentUid: string, name: string): Promise<ChildRecord> {
     const ref = this.db.collection('children').doc();
-    const batch = this.db.batch();
-    batch.set(ref, { parentUid, name, createdAt: FieldValue.serverTimestamp() });
-    for (const d of destinations) batch.set(ref.collection('destinations').doc(d.id), d);
-    await batch.commit();
+    await ref.set({ parentUid, name, createdAt: FieldValue.serverTimestamp() });
     return { id: ref.id, parentUid, name };
   }
 
@@ -44,9 +42,50 @@ export class FirestoreChildRepository {
     return snap.docs.map((d) => ({ id: d.id, ...(d.data() as { parentUid: string; name: string }) }));
   }
 
+  private destinations(childId: string) {
+    return this.db.collection('children').doc(childId).collection('destinations');
+  }
+
+  private contacts(childId: string) {
+    return this.db.collection('children').doc(childId).collection('contacts');
+  }
+
   async listDestinations(childId: string): Promise<SavedDestination[]> {
-    const snap = await this.db.collection('children').doc(childId).collection('destinations').get();
+    const snap = await this.destinations(childId).get();
     return snap.docs.map((d) => d.data() as SavedDestination);
+  }
+
+  newDestinationId(childId: string): string {
+    return this.destinations(childId).doc().id;
+  }
+
+  async saveDestination(childId: string, destination: SavedDestination): Promise<void> {
+    await this.destinations(childId).doc(destination.id).set(destination);
+  }
+
+  async destinationExists(childId: string, destinationId: string): Promise<boolean> {
+    return (await this.destinations(childId).doc(destinationId).get()).exists;
+  }
+
+  async deleteDestination(childId: string, destinationId: string): Promise<void> {
+    await this.destinations(childId).doc(destinationId).delete();
+  }
+
+  async listContacts(childId: string): Promise<EmergencyContact[]> {
+    const snap = await this.contacts(childId).get();
+    return snap.docs.map((d) => d.data() as EmergencyContact);
+  }
+
+  newContactId(childId: string): string {
+    return this.contacts(childId).doc().id;
+  }
+
+  /** Replaces the whole contact list in one batch, so "exactly one primary" always holds. */
+  async replaceContacts(childId: string, contacts: EmergencyContact[], removedIds: string[] = []): Promise<void> {
+    const batch = this.db.batch();
+    for (const c of contacts) batch.set(this.contacts(childId).doc(c.id), c);
+    for (const id of removedIds) batch.delete(this.contacts(childId).doc(id));
+    await batch.commit();
   }
 
   async savePairingCode(code: string, record: PairingRecord): Promise<boolean> {
